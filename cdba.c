@@ -24,6 +24,7 @@
 #include "cdba.h"
 #include "circ_buf.h"
 #include "list.h"
+#include "rawprogram.h"
 
 #define TX_DATA_CHUNK_SIZE 2048
 
@@ -587,6 +588,9 @@ static int handle_message(struct circ_buf *buf)
 			// printf("======================================== MSG_FASTBOOT_CONTINUE\n");
 			fastboot_done = true;
 			break;
+		case MSG_EDL_FLASH:
+			/* ACK from server after each partition flash; nothing to do. */
+			break;
 		default:
 			fprintf(stderr, "unk %d len %d\n", msg->type, msg->len);
 			return -1;
@@ -615,7 +619,8 @@ static void usage(void)
 	extern const char *__progname;
 
 	fprintf(stderr, "usage: %s -b <board> [-h <host>] [-t <timeout>] "
-			"[-T <inactivity-timeout>] [boot.img]\n",
+			"[-T <inactivity-timeout>] [-r <rawprogram.xml>] "
+			"[write <target> <file> ...] [boot.img]\n",
 			__progname);
 	fprintf(stderr, "usage: %s -i -b <board> [-h <host>]\n",
 			__progname);
@@ -658,7 +663,7 @@ int main(int argc, char **argv)
 	int opt;
 	int ret;
 
-	while ((opt = getopt(argc, argv, "b:c:C:h:ilRt:S:s:T:")) != -1) {
+	while ((opt = getopt(argc, argv, "b:c:C:h:ilRr:t:S:s:T:")) != -1) {
 		switch (opt) {
 		case 'b':
 			board = optarg;
@@ -680,6 +685,11 @@ int main(int argc, char **argv)
 			break;
 		case 'R':
 			fastboot_repeat = true;
+			break;
+		case 'r':
+			if (rawprogram_parse(optarg, &edl_files))
+				err(1, "failed to parse rawprogram XML \"%s\"", optarg);
+			edl_pending = true;
 			break;
 		case 'S':
 			server_binary = optarg;
