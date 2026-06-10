@@ -41,7 +41,8 @@ add_global_arguments(compiler.get_supported_arguments(compiler_cflags),
 		     language: 'c')
 
 client_srcs = ['cdba.c',
-	       'circ_buf.c']
+	       'circ_buf.c',
+	       'rawprogram.c']
 executable('cdba',
 	   client_srcs,
 	   install : true)
